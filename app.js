@@ -1,145 +1,213 @@
 (() => {
-  const steps = [
+  const posts = [
     {
-      kicker: "01 — ORIGEM",
-      tag: "CLIENTE",
-      title: "Tudo começa no cliente.",
-      description: "Uma pessoa abre a página. O navegador prepara uma requisição HTTP para buscar os dados — por exemplo, a lista de produtos de uma loja.",
-      insight: "<strong>Repare:</strong> o cliente não precisa saber onde os servidores estão. Ele só precisa conhecer o endereço do serviço.",
-      node: "client",
+      id: "request-flow",
+      number: 1,
+      createdAt: "2026-12-05T15:00:00-03:00",
+      category: "FUNDAMENTOS",
+      title: "O caminho de uma requisição não é uma linha mágica",
+      paragraphs: [
+        "Quando abro uma página, o navegador envia um pedido. Esse pedido pode passar por um balanceador, chegar a uma instância da aplicação e buscar dados em um cache ou no banco.",
+        "O desenho é simplificado de propósito: cada etapa existe para resolver um problema, e cada nova peça também traz custo e perguntas sobre falhas."
+      ],
+      takeaway: "A aplicação pode escalar horizontalmente, mas as dependências compartilhadas ainda podem limitar o sistema.",
+      tags: ["#systemdesign", "#requisicoes", "#arquitetura"],
+      visual: "request",
+      likes: 8,
     },
     {
-      kicker: "02 — ENTRADA",
-      tag: "BALANCEADOR",
-      title: "Uma porta para muitas instâncias.",
-      description: "A requisição chega ao balanceador de carga. Ele escolhe uma instância saudável da aplicação para atendê-la, em vez de deixar todo o tráfego cair em um único servidor.",
-      insight: "<strong>Trade-off:</strong> o balanceador ajuda a distribuir carga, mas também precisa estar disponível e bem configurado.",
-      node: "router",
+      id: "cache-tradeoff",
+      number: 2,
+      createdAt: "2026-12-05T13:15:00-03:00",
+      category: "IDEIA PARA REVISAR",
+      title: "Cache é velocidade em troca de uma nova responsabilidade",
+      paragraphs: [
+        "Se um dado é lido muitas vezes e muda pouco, manter uma cópia temporária mais perto da aplicação pode poupar leituras no banco e diminuir o tempo de resposta.",
+        "Mas agora existe uma pergunta importante: quando essa cópia expira ou deixa de representar o dado atual?"
+      ],
+      takeaway: "Antes de adicionar cache, defina o que pode ficar desatualizado e por quanto tempo.",
+      tags: ["#cache", "#latencia", "#tradeoffs"],
+      visual: "cache",
+      likes: 5,
     },
     {
-      kicker: "03 — PROCESSAMENTO",
-      tag: "APLICAÇÃO",
-      title: "A aplicação entende o pedido.",
-      description: "O servidor verifica a requisição, aplica as regras do produto e decide quais dados precisa buscar. A lógica da aplicação não precisa morar em uma única máquina.",
-      insight: "<strong>Escala horizontal:</strong> adicionar instâncias pode aumentar a capacidade — desde que as outras dependências acompanhem.",
-      node: "app",
-    },
-    {
-      kicker: "04 — LEITURA RÁPIDA",
-      tag: "CACHE",
-      title: "Antes do banco, vale conferir o atalho.",
-      description: "Para dados que podem ser reutilizados, a aplicação pode consultar um cache. Se a resposta estiver lá, evita uma ida ao banco; se não, segue para buscar a fonte original.",
-      insight: "<strong>O custo:</strong> cache pode reduzir latência, mas exige uma estratégia para expiração e atualização dos dados.",
-      node: "cache",
-    },
-    {
-      kicker: "05 — FONTE DOS DADOS",
-      tag: "BANCO DE DADOS",
-      title: "Quando precisa, consulta a fonte.",
-      description: "Sem um resultado válido no cache, a aplicação consulta o banco de dados. O resultado pode ser usado para responder ao cliente e, dependendo da estratégia, alimentar o cache.",
-      insight: "<strong>Ponto de atenção:</strong> um banco compartilhado pode se tornar gargalo mesmo com muitos servidores de aplicação.",
-      node: "database",
-    },
-    {
-      kicker: "06 — RESPOSTA",
-      tag: "IDA E VOLTA",
-      title: "A resposta faz o caminho de volta.",
-      description: "A aplicação transforma o resultado em uma resposta HTTP. O balanceador encaminha essa resposta ao cliente e o navegador atualiza a tela.",
-      insight: "<strong>A pergunta de design:</strong> o que acontece com a experiência da pessoa se qualquer etapa falhar ou demorar demais?",
-      node: "response",
+      id: "horizontal-scale",
+      number: 3,
+      createdAt: "2026-12-05T10:30:00-03:00",
+      category: "PERGUNTA DE DESIGN",
+      title: "Adicionar servidores ajuda — até a próxima dependência",
+      paragraphs: [
+        "Com mais instâncias da aplicação, o sistema pode atender mais requisições em paralelo. Um balanceador ajuda a distribuir esse trabalho.",
+        "Só que todas as instâncias ainda podem depender do mesmo banco, da mesma API externa ou de uma fila. A capacidade não cresce automaticamente em todas as camadas."
+      ],
+      takeaway: "Ao pensar em escala, procure o gargalo seguinte em vez de olhar só para os servidores de aplicação.",
+      tags: ["#escalabilidade", "#balanceamento", "#gargalos"],
+      visual: "scale",
+      likes: 3,
     },
   ];
 
-  const elements = {
-    counter: document.querySelector("#step-counter"),
-    kicker: document.querySelector("#step-kicker"),
-    tag: document.querySelector("#step-tag"),
-    title: document.querySelector("#step-title"),
-    description: document.querySelector("#step-description"),
-    insight: document.querySelector("#step-insight"),
-    fill: document.querySelector("#progress-fill"),
-    progress: document.querySelector(".progress-track"),
-    previous: document.querySelector("#previous-step"),
-    next: document.querySelector("#next-step"),
-    play: document.querySelector("#play-steps"),
-    playLabel: document.querySelector("#play-label"),
-    playIcon: document.querySelector(".play-icon"),
-    nodes: [...document.querySelectorAll("[data-node]")],
-    edges: [...document.querySelectorAll("[data-edge]")],
-    diagram: document.querySelector("#diagram"),
-  };
+  const feed = document.querySelector("#feed-list");
+  const count = document.querySelector("#feed-count");
+  const sidebarCount = document.querySelector("#sidebar-post-count");
+  const sortControl = document.querySelector("#sort-order");
+  const themeToggle = document.querySelector("#theme-toggle");
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const dateFormatter = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short", year: "numeric" });
 
-  let currentStep = 0;
-  let playback = null;
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
 
-  function updateDiagram(step) {
-    const activeNode = steps[step].node;
-    const activeNodeIndex = elements.nodes.findIndex((node) => node.dataset.node === activeNode);
-    elements.nodes.forEach((node, index) => {
-      const isActive = node.dataset.node === activeNode;
-      node.classList.toggle("is-current", isActive);
-      node.classList.toggle("is-passed", activeNode !== "response" && index < activeNodeIndex);
-      if (isActive) node.setAttribute("aria-current", "step");
-      else node.removeAttribute("aria-current");
+  function createVisual(type) {
+    const visual = element("div", `post-visual visual-${type}`);
+    visual.setAttribute("aria-hidden", "true");
+
+    if (type === "request") {
+      visual.append(element("span", "visual-caption", "UMA REQUISIÇÃO, VÁRIAS ETAPAS"));
+      const flow = element("div", "request-flow");
+      ["Cliente", "Balanceador", "Aplicação", "Cache", "Banco"].forEach((label, index) => {
+        if (index) flow.append(element("span", "flow-arrow", "→"));
+        const node = element("span", `flow-node flow-node-${index + 1}`, label);
+        flow.append(node);
+      });
+      visual.append(flow);
+      visual.append(element("span", "visual-footnote", "O caminho de volta também faz parte do fluxo."));
+    }
+
+    if (type === "cache") {
+      visual.append(element("span", "visual-caption", "CONSULTA AO CACHE"));
+      const cacheScene = element("div", "cache-scene");
+      cacheScene.append(element("span", "cache-query", "A aplicação precisa de um dado"));
+      const paths = element("div", "cache-paths");
+      paths.append(element("span", "cache-path cache-hit", "●  HIT · resposta encontrada"));
+      paths.append(element("span", "cache-path cache-miss", "○  MISS · consultar a origem"));
+      cacheScene.append(paths);
+      visual.append(cacheScene);
+      visual.append(element("span", "visual-footnote", "O cache é opcional; a política de atualização também é parte do design."));
+    }
+
+    if (type === "scale") {
+      visual.append(element("span", "visual-caption", "ESCALA HORIZONTAL · VISÃO SIMPLIFICADA"));
+      const scaleScene = element("div", "scale-scene");
+      scaleScene.append(element("span", "scale-client", "TRÁFEGO"));
+      scaleScene.append(element("span", "scale-arrow", "→"));
+      scaleScene.append(element("span", "scale-balancer", "BALANCEADOR"));
+      scaleScene.append(element("span", "scale-arrow", "→"));
+      const replicas = element("div", "scale-replicas");
+      replicas.append(element("span", "replica", "APP 01"), element("span", "replica", "APP 02"), element("span", "replica", "APP 03"));
+      scaleScene.append(replicas);
+      scaleScene.append(element("span", "scale-shared-arrow", "↓"));
+      scaleScene.append(element("span", "scale-database", "BANCO COMPARTILHADO"));
+      visual.append(scaleScene);
+      visual.append(element("span", "visual-footnote", "Mais instâncias não removem os limites das dependências compartilhadas."));
+    }
+
+    return visual;
+  }
+
+  function createPost(post, position) {
+    const article = element("article", "post-card");
+    article.id = `post-${post.id}`;
+    article.style.setProperty("--post-index", String(position));
+    article.dataset.createdAt = post.createdAt;
+
+    const header = element("header", "post-header");
+    header.append(element("span", "avatar", "MP"));
+    const author = element("div", "author-info");
+    const authorName = element("div", "author-name");
+    authorName.append(element("strong", "", "Murilo Paula"), element("span", "author-badge", "· estudante"));
+    author.append(authorName, element("span", "author-subtitle", "Aprendendo System Design"));
+    header.append(author);
+    const postMeta = element("div", "post-menu");
+    const time = element("time", "post-date", dateFormatter.format(new Date(post.createdAt)));
+    time.dateTime = post.createdAt;
+    postMeta.append(time, element("span", "post-number", `#${String(post.number).padStart(2, "0")}`));
+    header.append(postMeta);
+    article.append(header);
+
+    const content = element("div", "post-content");
+    content.append(element("span", "post-category", post.category));
+    content.append(element("h3", "post-title", post.title));
+    post.paragraphs.forEach((paragraph) => content.append(element("p", "post-paragraph", paragraph)));
+    const takeaway = element("div", "post-takeaway");
+    takeaway.append(element("span", "takeaway-mark", "↳"), element("p", "", post.takeaway));
+    content.append(takeaway, createVisual(post.visual));
+    const tags = element("div", "post-tags");
+    post.tags.forEach((tag) => tags.append(element("span", "post-tag", tag)));
+    content.append(tags);
+    article.append(content);
+
+    const actions = element("footer", "post-actions");
+    const likeButton = element("button", `post-action like-action${post.liked ? " is-liked" : ""}`);
+    likeButton.type = "button";
+    likeButton.setAttribute("aria-pressed", String(Boolean(post.liked)));
+    likeButton.append(element("span", "action-icon", post.liked ? "♥" : "♡"), element("span", "like-label", post.liked ? "Gostei" : "Aplaudir"));
+    const likes = element("span", "like-count", String(post.likes));
+    likeButton.append(likes);
+    likeButton.addEventListener("click", () => {
+      post.liked = !post.liked;
+      post.likes += post.liked ? 1 : -1;
+      likeButton.classList.toggle("is-liked", post.liked);
+      likeButton.setAttribute("aria-pressed", String(post.liked));
+      likeButton.querySelector(".action-icon").textContent = post.liked ? "♥" : "♡";
+      likeButton.querySelector(".like-label").textContent = post.liked ? "Gostei" : "Aplaudir";
+      likes.textContent = String(post.likes);
+    });
+    const commentButton = element("button", "post-action comment-action");
+    commentButton.type = "button";
+    commentButton.disabled = true;
+    commentButton.setAttribute("aria-label", "Comentários não disponíveis neste caderno pessoal");
+    commentButton.append(element("span", "action-icon", "↩"), element("span", "", "Comentar"));
+    const shareLabel = element("span", "post-action share-action");
+    shareLabel.append(element("span", "action-icon", "↗"), element("span", "", "Nota de estudo"));
+    actions.append(likeButton, commentButton, shareLabel);
+    article.append(actions);
+    return article;
+  }
+
+  function renderPosts() {
+    const orderedPosts = [...posts].sort((a, b) => {
+      const difference = new Date(a.createdAt) - new Date(b.createdAt);
+      return sortControl.value === "oldest" ? difference : -difference;
     });
 
-    elements.edges.forEach((edge, index) => {
-      const isPassed = activeNode === "response" || index < activeNodeIndex;
-      edge.classList.toggle("is-passed", isPassed);
-      edge.classList.toggle("is-current", activeNode !== "response" && index === activeNodeIndex);
-    });
-    elements.diagram.classList.toggle("is-returning", activeNode === "response");
+    const fragment = document.createDocumentFragment();
+    orderedPosts.forEach((post, index) => fragment.append(createPost(post, index)));
+    feed.replaceChildren(fragment);
+    const total = orderedPosts.length;
+    count.textContent = `${total} publicações de estudo`;
+    sidebarCount.textContent = String(total).padStart(2, "0");
   }
 
-  function renderStep(index) {
-    currentStep = Math.max(0, Math.min(index, steps.length - 1));
-    const step = steps[currentStep];
+  function applyTheme(theme, persist = false) {
+    const isLight = theme === "light";
+    document.documentElement.dataset.theme = theme;
+    const label = isLight ? "Ativar tema escuro" : "Ativar tema claro";
+    themeToggle.setAttribute("aria-label", label);
+    themeToggle.title = label;
+    themeToggle.querySelector(".theme-icon").textContent = isLight ? "☾" : "☼";
+    themeToggle.querySelector(".theme-label").textContent = isLight ? "Tema escuro" : "Tema claro";
+    if (themeMeta) themeMeta.content = isLight ? "#f3f5ef" : "#101510";
 
-    elements.counter.innerHTML = `${String(currentStep + 1).padStart(2, "0")} <span>/ ${String(steps.length).padStart(2, "0")}</span>`;
-    elements.kicker.textContent = step.kicker;
-    elements.tag.textContent = step.tag;
-    elements.title.textContent = step.title;
-    elements.description.textContent = step.description;
-    elements.insight.innerHTML = step.insight;
-    elements.fill.style.width = `${((currentStep + 1) / steps.length) * 100}%`;
-    elements.progress.setAttribute("aria-valuenow", String(currentStep + 1));
-    elements.previous.disabled = currentStep === 0;
-    elements.next.disabled = currentStep === steps.length - 1;
-    updateDiagram(currentStep);
-
-    if (currentStep === steps.length - 1) stopPlayback();
+    if (persist) {
+      try {
+        localStorage.setItem("system-design:theme:v1", theme);
+      } catch {
+        // O tema continua alternando, mesmo quando o navegador bloqueia armazenamento.
+      }
+    }
   }
 
-  function stopPlayback() {
-    if (playback) window.clearInterval(playback);
-    playback = null;
-    elements.play.setAttribute("aria-pressed", "false");
-    elements.playLabel.textContent = "Reproduzir";
-    elements.playIcon.textContent = "▶";
-  }
-
-  function startPlayback() {
-    if (currentStep === steps.length - 1) renderStep(0);
-    elements.play.setAttribute("aria-pressed", "true");
-    elements.playLabel.textContent = "Pausar";
-    elements.playIcon.textContent = "Ⅱ";
-    playback = window.setInterval(() => renderStep(currentStep + 1), 3600);
-  }
-
-  elements.previous.addEventListener("click", () => renderStep(currentStep - 1));
-  elements.next.addEventListener("click", () => renderStep(currentStep + 1));
-  elements.play.addEventListener("click", () => (playback ? stopPlayback() : startPlayback()));
-  elements.nodes.forEach((node) => node.addEventListener("click", () => {
-    stopPlayback();
-    renderStep(Number(node.dataset.step));
-  }));
-
-  document.addEventListener("keydown", (event) => {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.target instanceof HTMLElement && ["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A"].includes(event.target.tagName)) return;
-    if (event.key === "ArrowRight") renderStep(currentStep + 1);
-    if (event.key === "ArrowLeft") renderStep(currentStep - 1);
+  sortControl.addEventListener("change", renderPosts);
+  themeToggle.addEventListener("click", () => {
+    const nextTheme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    applyTheme(nextTheme, true);
   });
 
-  renderStep(0);
+  renderPosts();
+  applyTheme(document.documentElement.dataset.theme || "dark");
 })();
