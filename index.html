@@ -1,126 +1,348 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#000000">
-    <meta name="description" content="Um feed social para registrar aprendizados de System Design com textos curtos e animações explicativas.">
-    <script>
-      (() => {
-        try {
-          const savedTheme = localStorage.getItem("system-design:theme:v1");
-          const systemPrefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
-          document.documentElement.dataset.theme = savedTheme || (systemPrefersLight ? "light" : "dark");
-        } catch {
-          document.documentElement.dataset.theme = "dark";
-        }
-      })();
-    </script>
-    <title>System Design — caderno social</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
-    <script src="app.js" defer></script>
+    <meta name="theme-color" content="#ffffff">
+    <meta name="description" content="Nexo — caderno de estudos de System Design de Murilo Paula: notas curtas com animações explicativas.">
+    <title>Nexo · Caderno de System Design</title>
+    <link rel="stylesheet" href="style.css">
   </head>
   <body>
-    <a class="skip-link" href="#feed">Pular para as publicações</a>
+    <a class="skip-link" href="#main-content">Pular para o conteúdo</a>
 
-    <header class="topbar">
-      <div class="topbar-inner">
-        <a class="brand" href="#inicio" aria-label="System Design, início">
-          <span class="brand-mark" aria-hidden="true">𝕏</span>
-          <span class="brand-name">system<span>design</span></span>
+    <div class="shell">
+      <aside class="rail" aria-label="Navegação principal">
+        <a class="brand" href="#home">
+          <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="6" cy="24" r="4"/><circle cx="16" cy="8" r="4"/><circle cx="26" cy="24" r="4"/>
+            <path d="M9.5 21.5 12.5 11.5M19.5 11.5l3 10M10 24h12"/>
+          </svg>
+          <span class="brand__name">Nexo</span>
         </a>
-        <div class="topbar-center"><span class="live-dot" aria-hidden="true"></span> CADERNO DE APRENDIZADO</div>
-        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ativar tema claro" title="Ativar tema claro">
-          <span class="theme-icon" aria-hidden="true">☼</span>
-          <span class="theme-label">Tema claro</span>
-        </button>
-      </div>
-    </header>
 
-    <main class="layout" id="inicio">
-      <aside class="left-sidebar" aria-label="Navegação do caderno">
-        <nav class="main-nav" aria-label="Navegação principal">
-          <a class="nav-item is-active" href="#feed" aria-current="page">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Início</span>
+        <nav class="menu" aria-label="Seções">
+          <a class="menu__link menu__link--active" href="#home" aria-current="page">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+            <span class="menu__label">Início</span>
           </a>
-          <a class="nav-item" href="#temas">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Explorar temas</span>
+          <a class="menu__link" href="#estudos">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/><circle cx="19" cy="19" r="2.5"/></svg>
+            <span class="menu__label">Trilha</span>
           </a>
-          <a class="nav-item" href="#sobre">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.5 1.5c-1.1 1.2-2.1 1.5-2.1 3M12 17.5v.1"/></svg><span>Sobre o caderno</span>
+          <a class="menu__link" href="#perfil">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            <span class="menu__label">Perfil</span>
           </a>
         </nav>
 
-        <a class="write-link" href="#publicar"><span aria-hidden="true">＋</span> Nova nota</a>
+        <a class="rail__cta" href="#composer"><span class="rail__cta-label">Nova nota</span></a>
 
-        <section class="mini-profile" id="perfil" aria-label="Perfil de estudante">
-          <div class="avatar" aria-hidden="true">MP</div>
-          <div class="mini-profile-copy"><strong>Murilo Paula</strong><span>@estudando-system-design</span></div>
-          <span class="profile-more" aria-hidden="true">···</span>
-        </section>
-        <p class="sidebar-footnote">Um espaço pessoal de estudo.<br>As ideias ainda estão em construção.</p>
+        <div class="account" id="perfil">
+          <span class="avatar" aria-hidden="true">EU</span>
+          <span class="account__copy"><strong>Eu</strong><span>@eu</span></span>
+        </div>
       </aside>
 
-      <section class="feed-column" id="feed" aria-labelledby="feed-title">
-        <div class="feed-top">
-          <p class="feed-kicker">CADERNO PÚBLICO <span>·</span> SYSTEM DESIGN</p>
-          <h1 id="feed-title">Início</h1>
-        </div>
-        <div class="feed-intro">
-          <div class="avatar" aria-hidden="true">MP</div>
-          <div class="intro-content">
-            <strong>O que você aprendeu hoje?</strong>
-            <p>Cada conceito novo vira uma nota curta, com uma animação para ajudar a visualizar a ideia.</p>
+      <main class="feed" id="main-content">
+        <header class="feed__head" id="home">
+          <h1 class="feed__title">Notas</h1>
+          <nav class="feed__tabs" aria-label="Ordenação da timeline">
+            <a class="feed__tab feed__tab--active" href="#recentes" aria-current="page">Recentes</a>
+            <a class="feed__tab" href="#destaques">Destaques</a>
+          </nav>
+        </header>
+
+        <section class="composer" id="composer" aria-label="Escrever uma nota">
+          <span class="avatar" aria-hidden="true">EU</span>
+          <div class="composer__body">
+            <div class="composer__input" role="textbox" aria-readonly="true" tabindex="0">O que você aprendeu hoje?</div>
+            <div class="composer__bar">
+              <div class="composer__tools" role="group" aria-label="Anexos da nota">
+                <button class="icon-button" type="button" aria-label="Anexar imagem">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                </button>
+                <button class="icon-button" type="button" aria-label="Anexar diagrama animado">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/><path d="M10 7h5a2 2 0 0 1 2 2v5"/></svg>
+                </button>
+                <button class="icon-button" type="button" aria-label="Anexar enquete">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-6"/></svg>
+                </button>
+              </div>
+              <button class="btn btn--primary" type="button">Publicar</button>
+            </div>
           </div>
-          <a class="intro-link" href="#publicar" aria-label="Como adicionar uma publicação">＋</a>
-        </div>
-
-        <div class="feed-toolbar">
-          <div class="feed-count" id="feed-count" aria-live="polite">Carregando publicações…</div>
-          <label class="sort-control"><span>Ordenar</span>
-            <select id="sort-order" aria-label="Ordenar publicações">
-              <option value="newest">Mais recentes</option>
-              <option value="oldest">Mais antigas</option>
-            </select>
-          </label>
-        </div>
-
-        <div class="feed-list" id="feed-list" aria-live="polite"></div>
-        <noscript><p class="empty-notice">Ative o JavaScript para carregar e ordenar as publicações.</p></noscript>
-      </section>
-
-      <aside class="right-sidebar" aria-label="Informações do caderno">
-        <section class="widget search-widget" aria-label="Identidade do caderno">
-          <div class="widget-logo" aria-hidden="true">𝕏</div>
-          <div><strong>System Design</strong><span>Notas em movimento</span></div>
         </section>
 
-        <section class="widget" id="temas">
-          <h2 class="widget-title">Temas neste feed</h2>
-          <div class="topic-list">
-            <span>#systemdesign</span><span>#escalabilidade</span><span>#cache</span><span>#arquitetura</span><span>#aprendizado</span>
+        <section class="posts" id="recentes" aria-label="Notas recentes">
+          <article class="post" id="nota-1">
+            <header class="post__head">
+              <span class="avatar" aria-hidden="true">MP</span>
+              <span class="post__id">
+                <strong>Murilo Paula</strong>
+                <span>@murilo_paula · <time datetime="2026-12-05">05/12</time></span>
+              </span>
+              <button class="post__more" type="button" aria-label="Mais opções desta nota">···</button>
+            </header>
+
+            <p class="post__text">Mapeei o caminho de uma requisição hoje: cliente, balanceador, aplicação e dados. Cada salto resolve uma parte do problema — e cria um novo ponto de atenção.</p>
+
+            <div class="post__tags" aria-label="Assuntos">
+              <a class="tag" href="#tags">#arquitetura</a>
+              <a class="tag" href="#tags">#rede</a>
+            </div>
+
+            <div class="viz viz--flow" role="img" aria-label="Diagrama animado do caminho de uma requisição: cliente, balanceador, aplicação e banco de dados, com um sinal percorrendo os quatro estágios.">
+              <span class="flow__node flow__node--1">Cliente</span>
+              <span class="flow__node flow__node--2">Balanceador</span>
+              <span class="flow__node flow__node--3">Aplicação</span>
+              <span class="flow__node flow__node--4">Banco</span>
+              <span class="flow__pulse" aria-hidden="true"></span>
+            </div>
+
+            <footer class="post__actions" role="group" aria-label="Ações desta nota">
+              <button class="action" type="button" aria-label="Responder, 4 respostas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg><span>4</span></button>
+              <button class="action" type="button" aria-label="Repassar, 2 repasses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 1 4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4m14-2v2a4 4 0 0 1-4 4H3"/></svg><span>2</span></button>
+              <button class="action" type="button" aria-label="Curtir, 18 curtidas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg><span>18</span></button>
+              <button class="action" type="button" aria-label="Salvar nota"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4.5L6 21z"/></svg></button>
+              <button class="action" type="button" aria-label="Compartilhar nota"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M5 13v7h14v-7"/></svg></button>
+            </footer>
+          </article>
+
+          <article class="post" id="nota-2">
+            <header class="post__head">
+              <span class="avatar" aria-hidden="true">MP</span>
+              <span class="post__id">
+                <strong>Murilo Paula</strong>
+                <span>@murilo_paula · <time datetime="2026-12-05">05/12</time></span>
+              </span>
+              <button class="post__more" type="button" aria-label="Mais opções desta nota">···</button>
+            </header>
+
+            <p class="post__text">Latência sob carga não cresce de forma uniforme. O gráfico que mais me ajuda é o p95 por lote: ele mostra o momento exato em que o gargalo muda de lugar.</p>
+
+            <div class="post__tags" aria-label="Assuntos">
+              <a class="tag" href="#tags">#latência</a>
+              <a class="tag" href="#tags">#observabilidade</a>
+            </div>
+
+            <div class="viz viz--bars" role="img" aria-label="Gráfico animado de latência sob carga, com oito colunas crescendo de forma escalonada até cruzar a linha de meta.">
+              <span class="bars__col"><span class="bars__bar"></span></span>
+              <span class="bars__col"><span class="bars__bar"></span></span>
+              <span class="bars__col"><span class="bars__bar"></span></span>
+              <span class="bars__col"><span class="bars__bar"></span></span>
+              <span class="bars__col"><span class="bars__bar"></span></span>
+              <span class="bars__col"><span class="bars__bar"></span></span>
+              <span class="bars__col"><span class="bars__bar"></span></span>
+              <span class="bars__col"><span class="bars__bar"></span></span>
+              <span class="bars__slo" aria-hidden="true"><span>meta</span></span>
+            </div>
+
+            <footer class="post__actions" role="group" aria-label="Ações desta nota">
+              <button class="action" type="button" aria-label="Responder, 6 respostas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg><span>6</span></button>
+              <button class="action" type="button" aria-label="Repassar, 5 repasses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 1 4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4m14-2v2a4 4 0 0 1-4 4H3"/></svg><span>5</span></button>
+              <button class="action" type="button" aria-label="Curtir, 27 curtidas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg><span>27</span></button>
+              <button class="action" type="button" aria-label="Salvar nota"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4.5L6 21z"/></svg></button>
+              <button class="action" type="button" aria-label="Compartilhar nota"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M5 13v7h14v-7"/></svg></button>
+            </footer>
+          </article>
+
+          <article class="post" id="nota-3">
+            <header class="post__head">
+              <span class="avatar" aria-hidden="true">MP</span>
+              <span class="post__id">
+                <strong>Murilo Paula</strong>
+                <span>@murilo_paula · <time datetime="2026-12-04">04/12</time></span>
+              </span>
+              <button class="post__more" type="button" aria-label="Mais opções desta nota">···</button>
+            </header>
+
+            <p class="post__text">Disponibilidade é meta mensurável, não adjetivo. Escrever 99,9% muda a conversa: vira orçamento de parada, prioridade de correção e decisão de arquitetura.</p>
+
+            <div class="post__tags" aria-label="Assuntos">
+              <a class="tag" href="#tags">#confiabilidade</a>
+              <a class="tag" href="#tags">#SLO</a>
+            </div>
+
+            <div class="viz viz--gauge" role="img" aria-label="Anel animado preenchendo até a meta de disponibilidade de 99,9 por cento.">
+              <svg class="gauge" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="gauge__track" cx="60" cy="60" r="52"/>
+                <circle class="gauge__arc" cx="60" cy="60" r="52"/>
+                <text class="gauge__value" x="60" y="60">99,9%</text>
+              </svg>
+              <span class="viz__caption">Meta de disponibilidade</span>
+            </div>
+
+            <footer class="post__actions" role="group" aria-label="Ações desta nota">
+              <button class="action" type="button" aria-label="Responder, 9 respostas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg><span>9</span></button>
+              <button class="action" type="button" aria-label="Repassar, 12 repasses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 1 4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4m14-2v2a4 4 0 0 1-4 4H3"/></svg><span>12</span></button>
+              <button class="action" type="button" aria-label="Curtir, 41 curtidas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg><span>41</span></button>
+              <button class="action" type="button" aria-label="Salvar nota"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4.5L6 21z"/></svg></button>
+              <button class="action" type="button" aria-label="Compartilhar nota"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M5 13v7h14v-7"/></svg></button>
+            </footer>
+          </article>
+
+          <article class="post" id="nota-4">
+            <header class="post__head">
+              <span class="avatar" aria-hidden="true">MP</span>
+              <span class="post__id">
+                <strong>Murilo Paula</strong>
+                <span>@murilo_paula · <time datetime="2026-12-03">03/12</time></span>
+              </span>
+              <button class="post__more" type="button" aria-label="Mais opções desta nota">···</button>
+            </header>
+
+            <p class="post__text">Cache não é só “deixar mais rápido”. Ele troca leituras mais baratas por uma nova responsabilidade: decidir quando o dado guardado deixa de ser válido.</p>
+
+            <div class="post__tags" aria-label="Assuntos">
+              <a class="tag" href="#tags">#cache</a>
+              <a class="tag" href="#tags">#dados</a>
+            </div>
+
+            <footer class="post__actions" role="group" aria-label="Ações desta nota">
+              <button class="action" type="button" aria-label="Responder, 3 respostas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg><span>3</span></button>
+              <button class="action" type="button" aria-label="Repassar, 2 repasses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 1 4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4m14-2v2a4 4 0 0 1-4 4H3"/></svg><span>2</span></button>
+              <button class="action" type="button" aria-label="Curtir, 14 curtidas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg><span>14</span></button>
+              <button class="action" type="button" aria-label="Salvar nota"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4.5L6 21z"/></svg></button>
+              <button class="action" type="button" aria-label="Compartilhar nota"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M5 13v7h14v-7"/></svg></button>
+            </footer>
+          </article>
+
+          <article class="post" id="nota-5">
+            <header class="post__head">
+              <span class="avatar" aria-hidden="true">MP</span>
+              <span class="post__id">
+                <strong>Murilo Paula</strong>
+                <span>@murilo_paula · <time datetime="2026-12-03">03/12</time></span>
+              </span>
+              <button class="post__more" type="button" aria-label="Mais opções desta nota">···</button>
+            </header>
+
+            <p class="post__text">Deixando aqui o rascunho do diagrama de filas: produtor, fila, consumidor — e a pergunta que sempre aparece depois, o que acontece quando o consumidor não acompanha.</p>
+
+            <div class="post__tags" aria-label="Assuntos">
+              <a class="tag" href="#tags">#filas</a>
+              <a class="tag" href="#tags">#assíncrono</a>
+            </div>
+
+            <div class="viz viz--shimmer" role="img" aria-label="Prévia animada de um diagrama de filas em construção, com linhas de esqueleto brilhando em sequência.">
+              <span class="shimmer__line shimmer__line--wide" aria-hidden="true"></span>
+              <span class="shimmer__line shimmer__line--mid" aria-hidden="true"></span>
+              <span class="shimmer__line shimmer__line--short" aria-hidden="true"></span>
+            </div>
+
+            <footer class="post__actions" role="group" aria-label="Ações desta nota">
+              <button class="action" type="button" aria-label="Responder, 5 respostas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg><span>5</span></button>
+              <button class="action" type="button" aria-label="Repassar, 1 repasse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 1 4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4m14-2v2a4 4 0 0 1-4 4H3"/></svg><span>1</span></button>
+              <button class="action" type="button" aria-label="Curtir, 22 curtidas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg><span>22</span></button>
+              <button class="action" type="button" aria-label="Salvar nota"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4.5L6 21z"/></svg></button>
+              <button class="action" type="button" aria-label="Compartilhar nota"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M5 13v7h14v-7"/></svg></button>
+            </footer>
+          </article>
+
+          <article class="post" id="nota-6">
+            <header class="post__head">
+              <span class="avatar" aria-hidden="true">MP</span>
+              <span class="post__id">
+                <strong>Murilo Paula</strong>
+                <span>@murilo_paula · <time datetime="2026-12-02">02/12</time></span>
+              </span>
+              <button class="post__more" type="button" aria-label="Mais opções desta nota">···</button>
+            </header>
+
+            <p class="post__text">Escala horizontal adiciona instâncias. Se todas disputam o mesmo banco, a aplicação ficou maior — o sistema nem sempre.</p>
+
+            <div class="post__tags" aria-label="Assuntos">
+              <a class="tag" href="#tags">#escala</a>
+              <a class="tag" href="#tags">#banco</a>
+            </div>
+
+            <footer class="post__actions" role="group" aria-label="Ações desta nota">
+              <button class="action" type="button" aria-label="Responder, 7 respostas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg><span>7</span></button>
+              <button class="action" type="button" aria-label="Repassar, 4 repasses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 1 4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4m14-2v2a4 4 0 0 1-4 4H3"/></svg><span>4</span></button>
+              <button class="action" type="button" aria-label="Curtir, 31 curtidas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg><span>31</span></button>
+              <button class="action" type="button" aria-label="Salvar nota"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4.5L6 21z"/></svg></button>
+              <button class="action" type="button" aria-label="Compartilhar nota"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M5 13v7h14v-7"/></svg></button>
+            </footer>
+          </article>
+        </section>
+      </main>
+
+      <aside class="aside" aria-label="Complementos da timeline">
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <span class="visually-hidden">Buscar notas</span>
+          <input type="search" placeholder="Buscar notas" aria-label="Buscar notas">
+        </label>
+
+        <section class="panel" id="estudos" aria-labelledby="trilha-title">
+          <h2 class="panel__title" id="trilha-title">Trilha de estudos</h2>
+          <ul class="track">
+            <li class="track__item">
+              <span class="track__row"><span>Rede e requisições</span><span>70%</span></span>
+              <span class="track__bar" aria-hidden="true"><span class="track__fill track__fill--70"></span></span>
+            </li>
+            <li class="track__item">
+              <span class="track__row"><span>Cache e CDN</span><span>45%</span></span>
+              <span class="track__bar" aria-hidden="true"><span class="track__fill track__fill--45"></span></span>
+            </li>
+            <li class="track__item">
+              <span class="track__row"><span>Filas e mensageria</span><span>20%</span></span>
+              <span class="track__bar" aria-hidden="true"><span class="track__fill track__fill--20"></span></span>
+            </li>
+          </ul>
+        </section>
+
+        <section class="panel" id="destaques" aria-labelledby="destaques-title">
+          <h2 class="panel__title" id="destaques-title">Em destaque</h2>
+          <a class="mini-post" href="#nota-3">
+            <span class="mini-post__meta">04/12 · #confiabilidade</span>
+            <strong>Disponibilidade é meta mensurável, não adjetivo.</strong>
+          </a>
+          <a class="mini-post" href="#nota-6">
+            <span class="mini-post__meta">02/12 · #escala</span>
+            <strong>Escala horizontal adiciona instâncias — o sistema nem sempre.</strong>
+          </a>
+        </section>
+
+        <section class="panel" id="tags" aria-labelledby="tags-title">
+          <h2 class="panel__title" id="tags-title">Assuntos</h2>
+          <div class="tag-cloud">
+            <a class="tag" href="#recentes">#arquitetura</a>
+            <a class="tag" href="#recentes">#cache</a>
+            <a class="tag" href="#recentes">#latência</a>
+            <a class="tag" href="#recentes">#escala</a>
+            <a class="tag" href="#recentes">#filas</a>
+            <a class="tag" href="#recentes">#SLO</a>
           </div>
-          <a class="widget-more" href="#feed">Ver publicações <span aria-hidden="true">→</span></a>
         </section>
 
-        <section class="widget question-widget" id="sobre">
-          <h2 class="widget-title">Uma pergunta para levar</h2>
-          <p>Se o tráfego dobrar amanhã, qual parte do sistema sente primeiro?</p>
-          <span class="question-decoration" aria-hidden="true">↗</span>
-        </section>
-
-        <section class="widget add-widget" id="publicar">
-          <h2 class="widget-title">Como adicionar uma nota</h2>
-          <p>Registre cada novo aprendizado como um post com texto, tags e um visual explicativo.</p>
-          <span class="add-hint">As publicações ficam no <code>app.js</code>.</span>
-        </section>
-        <p class="right-footnote">Feito para aprender,<br>não para decorar.</p>
+        <footer class="legal">
+          <a href="#main-content">Sobre</a>
+          <a href="#main-content">Privacidade</a>
+          <a href="#main-content">Acessibilidade</a>
+          <span>© 2026 Nexo · feito com HTML e CSS</span>
+        </footer>
       </aside>
-    </main>
+    </div>
 
-    <footer class="footer"><a class="brand" href="#inicio"><span class="brand-mark" aria-hidden="true">𝕏</span><span class="brand-name">system<span>design</span></span></a><span>Notas de estudo em construção · 2026</span><a href="#inicio">VOLTAR AO TOPO ↑</a></footer>
+    <nav class="tabbar" aria-label="Navegação compacta">
+      <a class="tabbar__link tabbar__link--active" href="#home" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="visually-hidden">Início</span>
+      </a>
+      <a class="tabbar__link" href="#estudos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/><circle cx="19" cy="19" r="2.5"/></svg>
+        <span class="visually-hidden">Trilha</span>
+      </a>
+      <a class="tabbar__link" href="#destaques">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>
+        <span class="visually-hidden">Destaques</span>
+      </a>
+      <a class="tabbar__link" href="#tags">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13 13 20 4 11V4h7z"/><circle cx="8.5" cy="8.5" r="1.2"/></svg>
+        <span class="visually-hidden">Assuntos</span>
+      </a>
+    </nav>
   </body>
 </html>

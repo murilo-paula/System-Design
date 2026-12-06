@@ -1,72 +1,69 @@
-# System Design — caderno social
+# System-Design — caderno de estudos
 
-Um feed pessoal de estudos para registrar o que estou aprendendo sobre **System Design**. A interface combina a organização de um perfil profissional com a leitura rápida de uma timeline: cada conceito aparece como uma publicação curta, acompanhada por uma animação ou diagrama simples.
+Uma página pessoal onde eu registro o que estou aprendendo sobre **System Design** durante o curso.
 
-> As publicações iniciais são exemplos didáticos baseados nos conceitos que já estavam no projeto. Elas não representam necessariamente a ordem ou as palavras exatas do curso. Revise as notas conforme o estudo avançar.
+## A ideia do site
+
+O site não é uma rede social de verdade: é **o meu diário público de estudos**, com a leitura rápida de uma timeline. O fluxo é simples e é o coração do projeto:
+
+1. **Eu digo o que estou estudando** — por exemplo: "hoje vi cache write-through e write-behind".
+2. **A IA adiciona um post novo** na página, em HTML, seguindo o padrão das notas que já existem.
+3. **Abro a página** e a nova nota aparece no topo do feed, com texto, assuntos e (quando ajuda) uma animação curta explicando o conceito.
+
+Não há backend, banco de dados, login, contadores reais nem JavaScript: cada post é um bloco de HTML escrito à mão dentro de `index.html`, e o estilo vem de `style.css`. Quando quiser publicar, é só subir os arquivos — qualquer hospedagem estática serve.
 
 ## O que tem na página
 
-- Perfil de estudante e feed de publicações em uma interface inspirada em redes sociais de texto.
-- Publicações iniciais sobre caminho de uma requisição, cache e escala horizontal.
-- Pequeno visual animado específico para cada nota.
-- Ordenação por **mais recentes** ou **mais antigas**.
-- Alternância entre tema escuro e claro, seguindo a preferência do sistema na primeira visita e salvando a escolha no navegador.
-- Ação local de aplauso para experimentar a interação. A contagem não é sincronizada nem persistida; comentários são apenas visuais e ficam desativados.
-- Layout responsivo no estilo de uma timeline social, com navegação lateral, feed central e painel de temas.
-- Interface em preto e branco nos dois temas; cores aparecem somente nos diagramas e nas animações dos posts.
-- Navegação por teclado e suporte a `prefers-reduced-motion`.
+- Timeline única com **notas minhas** (cada nota é assinada por mim; não há usuários fictícios).
+- Conta exibida como **"Eu"** (`@eu`) — um nome coringa que simula a sessão de quem entrou na página.
+- Notas datadas pela **data do estudo** (`05/12`), sem contagem regressiva de "há quanto tempo".
+- **Animações em CSS** dentro das notas: fluxo de requisição, gráfico de latência, anel de disponibilidade e prévia em construção.
+- Barra lateral com marca, navegação e atalho para escrever; painel direito com **trilha de estudos**, **destaques** e **assuntos**.
+- Tema claro/escuro automático pela preferência do sistema, em preto, branco e cinza.
+- Responsivo: três colunas em telas largas, menu só com ícones em médias, painéis abaixo do feed e barra inferior no celular.
+- Acessível: HTML semântico, `time` com `datetime`, rótulos em botões de ícone, foco visível e link "Pular para o conteúdo".
+- Movimento respeita `prefers-reduced-motion`.
 
-Não há backend, conta de usuário, publicação remota ou sincronização entre dispositivos. É um caderno estático para estudo.
+## Como um novo post entra
 
-## Como adicionar um novo aprendizado
+Peça em linguagem natural, por exemplo: *"Adicione um post sobre banco de dados legíveis e réplicas"*. A IA edita `index.html`:
 
-As publicações ficam no array `posts` de `app.js`. Copie um objeto existente e ajuste:
+- copia um `<article class="post">` existente e coloca o novo no topo de `<section class="posts">`;
+- usa `id="nota-N"` com N único, autor **Murilo Paula**, data do estudo em `<time datetime="AAAA-MM-DD">DD/MM</time>` e tags de assunto;
+- escreve o texto em português, com um conceito central, um contexto e um trade-off;
+- escolhe uma das animações já prontas (`viz--flow`, `viz--bars`, `viz--gauge`, `viz--shimmer`) ou cria uma nova em `style.css`.
 
-- `id`: identificador único em kebab-case;
-- `number`: número da nota;
-- `createdAt`: data e hora ISO com fuso horário;
-- `category`, `title`, `paragraphs` e `takeaway`: texto do post;
-- `tags`: lista de hashtags;
-- `visual`: `request`, `cache` ou `scale` (cada tipo tem uma animação própria em `createVisual`);
-- `likes`: contagem demonstrativa inicial.
-
-Para criar um novo tipo de diagrama, acrescente o desenho em `createVisual` no `app.js` e os estilos correspondentes em `styles.css`. O feed ordena os posts pelo campo `createdAt`.
-
-## Tema visual
-
-- A estrutura da rede social usa somente preto, branco e tons de cinza; as cores ficam restritas aos diagramas e animações das publicações.
-- Os tokens de cores e superfícies ficam no início de `styles.css`.
-- O tema ativo está em `data-theme` no elemento `<html>`.
-- A preferência manual é salva em `localStorage["system-design:theme:v1"]`.
-- Sem preferência salva, a página usa a preferência de cor do sistema operacional.
-
-## Executar localmente
-
-Não é necessário instalar dependências nem compilar. Na pasta do projeto:
-
-```bash
-python3 -m http.server 4173
-```
-
-Acesse <http://localhost:4173>. Também é possível abrir `index.html` diretamente no navegador.
-
-Valide a sintaxe do JavaScript com:
-
-```bash
-node --check app.js
-```
+As regras completas de conteúdo, visual e validação estão em [`AGENTS.md`](AGENTS.md).
 
 ## Estrutura
 
 ```text
 System-Design/
-├── index.html   # Estrutura do perfil, feed e painéis laterais
-├── styles.css   # Tokens, temas, layout responsivo e animações
-├── app.js       # Conteúdo das publicações, ordenação e interações
-├── AGENTS.md    # Contexto e orientações para continuar o projeto
-└── README.md    # Documentação e instruções
+├── index.html   # Timeline: barra lateral, feed de notas e painéis
+├── style.css    # Tokens, componentes, animações e pontos de quebra
+├── README.md    # Ideia do site e instruções gerais
+└── AGENTS.md    # Contexto e orientações para a IA continuar o projeto
+```
+
+> `app.js` e `styles.css` são restos de uma versão anterior com JavaScript; não são referenciados pela página atual e podem ser removidos.
+
+## Executar localmente
+
+Não há build nem dependências. Na pasta do projeto:
+
+```bash
+python3 -m http.server 4173
+```
+
+Acesse <http://localhost:4173>. Também é possível abrir `index.html` direto no navegador.
+
+Conferências rápidas depois de editar:
+
+```bash
+grep -c '<script' index.html   # deve retornar 0
+git diff --check               # sem lixo de espaços/indentação
 ```
 
 ## Repositório
 
-[`murilo-paula/System-Design`](https://github.com/murilo-paula/System-Design) é o repositório planejado para este caderno. Preserve o remoto próprio deste projeto; não altere remotos de outros repositórios.
+[`murilo-paula/System-Design`](https://github.com/murilo-paula/System-Design) é o repositório deste caderno. Preserve o remoto próprio do projeto e não altere remotos de outros repositórios. Commit e push só quando eu pedir.

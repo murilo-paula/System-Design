@@ -1,69 +1,71 @@
 # AGENTS.md — contexto do projeto
 
-## Objetivo
+## A ideia do site
 
-Este repositório é o caderno público de Murilo para acompanhar um curso de **System Design**. A interface simula um feed de rede social de texto, combinando perfil, timeline e publicações curtas. Cada novo aprendizado deve ser registrado como um novo post com texto, uma animação/diagrama que ajude a explicar o conceito e perguntas para revisão.
+Este repositório é o **caderno pessoal de estudos de System Design do Murilo**. A página é uma timeline estática onde só existe o autor: sem usuários fictícios, sem perfis de terceiros, sem interações reais.
 
-As publicações atuais são exemplos iniciais sobre caminho de requisição, cache e escala horizontal. São introduções didáticas, não uma arquitetura universal nem a transcrição confirmada de uma aula. Não apresente hipóteses como se fossem conteúdo estudado sem validação do usuário.
+Duas convenções fixas de identidade:
+
+- **Conta de quem entra**: o perfil da barra lateral e o avatar do compositor mostram **"Eu"** (`@eu`, iniciais `EU`). É um nome coringa que simula a sessão do visitante — não troque por um nome de pessoa.
+- **Autoria dos posts**: todas as notas são assinadas por **Murilo Paula** (`@murilo_paula`, avatar `MP`). É o dono do caderno; os posts são dele, mesmo a conta exibida sendo "Eu".
+
+**Data das notas**: a linha de meta mostra a **data fixa do estudo**, no formato `DD/MM` (ex.: `05/12`), e nunca tempo relativo ("2h", "ontem", "3d"). O `<time datetime="...">` recebe a data ISO correspondente (`2026-12-05`), sem hora.
+
+O fluxo que sustenta o projeto:
+
+1. **Murilo diz o que está estudando** (por mensagem: o tema da aula, o conceito, o que ele entendeu).
+2. **A IA modifica a página** adicionando um post novo em `index.html`, no padrão das notas que já existem.
+3. **Murilo abre a página** e vê a nota nova no topo do feed.
+
+Ou seja: a página é editada por nós dois — eu escrevo o conteúdo, você escreve o HTML. Não existe painel, formulário funcional nem armazenamento.
+
+## Fluxo para adicionar um post
+
+1. Leia `index.html` e escolha uma nota existente como modelo.
+2. Insira o novo `<article class="post">` **no topo** de `<section class="posts" id="recentes">` (mais recente primeiro).
+3. Ajuste:
+   - `id="nota-N"` com o próximo número livre (confira os ids já usados);
+   - autor **Murilo Paula** / `@murilo_paula` / avatar `MP` — a conta lateral continua sendo "Eu", nunca mude a autoria para um nome novo;
+   - `<time datetime="AAAA-MM-DD">DD/MM</time>` com a **data em que o tema foi estudado** — sem "há quanto tempo";
+   - texto em PT-BR: um conceito central, um contexto concreto e um trade-off ou implicação;
+   - `post__tags` com 2 chips de assunto que apontem para `#tags`;
+   - contagens da barra de ações coerentes com o texto (`aria-label` deve repetir o número visível).
+4. Se o conceito se beneficiar de visual, reutilize uma animação existente — `viz--flow`, `viz--bars`, `viz--gauge`, `viz--shimmer` — ou crie uma nova na seção 7 de `style.css` com `@keyframes` curto.
+5. Se a nota mudar o acompanhamento, atualize também o painel **Trilha de estudos**, **Em destaque** ou **Assuntos**.
+6. Confira se ainda não há `<script>` e se nenhum link interno quebrou.
+
+Se faltar informação para explicar o conceito com precisão, **pergunte antes de escrever**. Não apresente conteúdo de aula como fato estudado sem ter sido o Murilo quem informou.
 
 ## Direção de conteúdo e visual
 
-- Escreva em português brasileiro, com linguagem direta e progressiva.
-- Dê a cada post um conceito central, contexto concreto, implicação ou trade-off e uma animação curta.
-- Quando um tema novo for solicitado, pergunte ou confirme qual aula/conceito está em estudo se isso mudar materialmente a precisão da explicação.
-- Deixe claro quando diagramas simplificam cenários reais.
-- Mantenha a interface como uma timeline social de texto: navegação lateral, feed central, widgets auxiliares e posts padronizados com autor, data, número, categoria, texto, hashtags e ações de demonstração.
-- Ofereça ordenação crescente (mais antigas) e decrescente (mais recentes).
-- A paleta da interface deve ser estritamente acromática: branco, preto e tons de cinza nos temas claro e escuro. Não use cores de destaque em botões, navegação, links, tags ou cartões.
-- Cores podem ser usadas nos diagramas e nas animações de cada post para comunicar o conceito visual.
-- Preserve os temas claro/escuro, a preferência persistida, legibilidade, navegação por teclado, foco visível, HTML semântico e layout responsivo.
-- Use animações discretas para reforçar o conceito e respeite `prefers-reduced-motion`.
+- Textos visíveis em **português brasileiro**; nomes de classes, variáveis e arquivos em **inglês**, no padrão BEM (`.tweet__text` nunca, `.post__text` sim).
+- Paleta **estritamente acromática**: branco, preto e cinza nos dois temas. Nenhuma cor de destaque em botões, links, tags ou cartões.
+- Tokens de cor, tipografia (13/15/17/20/31px) e espaçamento (múltiplos de 4px) no `:root` de `style.css`; tema escuro só via `@media (prefers-color-scheme: dark)`.
+- **Sem JavaScript**, sem fontes nem imagens externas, sem frameworks. Os únicos arquivos da página são `index.html` e `style.css`.
+- Animações discretas, entre 1,8s e 4s, servindo ao conceito — e sempre desativadas em `prefers-reduced-motion`.
+- Alvos de toque ≥40px, foco visível de 2px, HTML semântico e `overflow-wrap: anywhere` nos blocos de texto.
+- Coluna central com no máximo 600px. Pontos de quebra: >1280px três colunas; 1000–1280px menu só com ícones; ≤999px painéis descem abaixo do feed; ≤699px largura total com barra inferior.
 
-## Stack e estrutura
+## Estrutura
 
-- Site estático em HTML, CSS e JavaScript puro; sem backend, build ou dependências de runtime.
-- `index.html`: estrutura do perfil e do feed.
-- `app.js`: array de publicações, geração do feed, ordenação, aplausos e alternância de tema.
-- `styles.css`: tokens, temas, layout responsivo e animações dos posts.
-- `README.md`: apresentação, execução local e instruções para adicionar publicações.
-- Sem frameworks ou bibliotecas novas sem pedido explícito.
-- Textos visíveis em PT-BR; mantenha nomes de arquivos, classes e variáveis coerentes com o código existente.
+- `index.html` — barra lateral, composição, seis notas e painéis direitos; âncoras `#home`, `#main-content`, `#composer`, `#recentes`, `#estudos`, `#destaques`, `#tags`, `#perfil`.
+- `style.css` — seções numeradas: tokens, base, utilidades, estrutura, composição, notas, animações, painel direito, pontos de quebra, movimento reduzido.
+- `README.md` — a ideia do site e como rodar.
+- `AGENTS.md` — este arquivo.
+- `app.js` e `styles.css` são de uma versão antiga com JavaScript e **não** são referenciados; não use como base e não reaproveite.
 
-## Como adicionar conteúdo com segurança
-
-- Adicione os dados no array `posts` de `app.js`; mantenha `id` único, `number` e `createdAt` ISO com fuso horário corretos.
-- A ordenação depende de `createdAt`; não calcule a posição visual usando a ordem fixa do array.
-- Use os métodos DOM e `textContent` para texto dinâmico. Não interpolar conteúdo de post em `innerHTML`.
-- Para um novo visual, acrescente um tipo em `createVisual` e seus estilos em `styles.css`; mantenha significado compreensível também no texto do post.
-- Atualize README se mudar o esquema dos dados ou as interações.
-- A ação de aplauso é apenas local à sessão; comentários desativados não devem parecer funcionalidade persistente.
-
-## Tema e acessibilidade
-
-- Tokens de tema ficam no começo de `styles.css`, em `:root` e `:root[data-theme="light"]`.
-- A seleção salva em `localStorage["system-design:theme:v1"]`; se o armazenamento falhar, alternar o tema ainda deve funcionar na página atual.
-- Preserve o tema do sistema como preferência inicial quando não existir escolha salva.
-- Toda ação deve ser um botão/link acessível com foco visível; elementos decorativos dos diagramas ficam fora da árvore de acessibilidade quando seu significado já está descrito em texto.
-- Teste larguras mobile e desktop, temas claro e escuro, ordenação, aplausos, teclado e movimento reduzido.
-
-## Rodar e validar
-
-Na pasta do projeto:
+## Validação antes de entregar
 
 ```bash
-python3 -m http.server 4173
+grep -c '<script' index.html     # 0
+grep -o 'href="#[^"]*"' index.html | sort -u   # conferir contra os ids existentes
+git diff --check
 ```
 
-Abra <http://localhost:4173>.
-
-Validação básica sem dependências:
-
-```bash
-node --check app.js
-```
+Abra a página e verifique os dois temas, o redimensionamento (4 larguras), a navegação por Tab e o movimento reduzido.
 
 ## Git e publicação
 
-- Repositório esperado: `https://github.com/murilo-paula/System-Design.git`.
-- Não troque nem altere remotos de outros projetos para publicar este caderno.
-- Não faça push, commit ou publicação sem pedido explícito.
+- Repositório: `https://github.com/murilo-paula/System-Design.git`.
+- Não troque nem altere remotos de outros projetos.
+- **Não faça commit nem push sem pedido explícito** do Murilo.
