@@ -12,7 +12,9 @@ Um feed pessoal de estudos para registrar o que estou aprendendo sobre **System 
 - Ordenação por **mais recentes** ou **mais antigas**.
 - Alternância entre tema escuro e claro, seguindo a preferência do sistema na primeira visita e salvando a escolha no navegador.
 - Ação local de aplauso para experimentar a interação. A contagem não é sincronizada nem persistida; comentários são apenas visuais e ficam desativados.
-- Layout responsivo, navegação por teclado e suporte a `prefers-reduced-motion`.
+- Layout responsivo no estilo de uma timeline social, com navegação lateral, feed central e painel de temas.
+- Interface em preto e branco nos dois temas; cores aparecem somente nos diagramas e nas animações dos posts.
+- Navegação por teclado e suporte a `prefers-reduced-motion`.
 
 Não há backend, conta de usuário, publicação remota ou sincronização entre dispositivos. É um caderno estático para estudo.
 
@@ -32,6 +34,7 @@ Para criar um novo tipo de diagrama, acrescente o desenho em `createVisual` no `
 
 ## Tema visual
 
+- A estrutura da rede social usa somente preto, branco e tons de cinza; as cores ficam restritas aos diagramas e animações das publicações.
 - Os tokens de cores e superfícies ficam no início de `styles.css`.
 - O tema ativo está em `data-theme` no elemento `<html>`.
 - A preferência manual é salva em `localStorage["system-design:theme:v1"]`.

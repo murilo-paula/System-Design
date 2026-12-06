@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#101510">
+    <meta name="theme-color" content="#000000">
     <meta name="description" content="Um feed social para registrar aprendizados de System Design com textos curtos e animações explicativas.">
     <script>
       (() => {
@@ -29,7 +29,7 @@
     <header class="topbar">
       <div class="topbar-inner">
         <a class="brand" href="#inicio" aria-label="System Design, início">
-          <span class="brand-mark" aria-hidden="true">S<span>/</span>D</span>
+          <span class="brand-mark" aria-hidden="true">𝕏</span>
           <span class="brand-name">system<span>design</span></span>
         </a>
         <div class="topbar-center"><span class="live-dot" aria-hidden="true"></span> CADERNO DE APRENDIZADO</div>
@@ -41,45 +41,46 @@
     </header>
 
     <main class="layout" id="inicio">
-      <aside class="left-sidebar" aria-label="Perfil de estudante">
-        <section class="profile-card">
-          <div class="profile-cover"><span class="cover-orbit orbit-one"></span><span class="cover-orbit orbit-two"></span><span class="cover-grid" aria-hidden="true"></span></div>
-          <div class="profile-content">
-            <div class="avatar avatar-large" aria-hidden="true">MP</div>
-            <h1>Murilo Paula</h1>
-            <p class="profile-role">Estudante de System Design</p>
-            <p class="profile-bio">Transformando conceitos de arquitetura em anotações visuais, uma publicação por vez.</p>
-            <div class="profile-divider"></div>
-            <div class="profile-stat"><span>Foco atual</span><strong>Fundamentos de sistemas</strong></div>
-            <div class="profile-stat"><span>Formato</span><strong>Notas curtas + diagramas</strong></div>
-          </div>
-        </section>
-        <section class="sidebar-card sidebar-links">
-          <p class="sidebar-title">NESTE CADERNO</p>
-          <a class="sidebar-link is-active" href="#feed"><span aria-hidden="true">▤</span> Publicações <span class="link-count" id="sidebar-post-count">03</span></a>
-          <a class="sidebar-link" href="#sobre"><span aria-hidden="true">◉</span> Sobre o projeto</a>
+      <aside class="left-sidebar" aria-label="Navegação do caderno">
+        <nav class="main-nav" aria-label="Navegação principal">
+          <a class="nav-item is-active" href="#feed" aria-current="page">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Início</span>
+          </a>
+          <a class="nav-item" href="#temas">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Explorar temas</span>
+          </a>
+          <a class="nav-item" href="#sobre">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.5 1.5c-1.1 1.2-2.1 1.5-2.1 3M12 17.5v.1"/></svg><span>Sobre o caderno</span>
+          </a>
+        </nav>
+
+        <a class="write-link" href="#publicar"><span aria-hidden="true">＋</span> Nova nota</a>
+
+        <section class="mini-profile" id="perfil" aria-label="Perfil de estudante">
+          <div class="avatar" aria-hidden="true">MP</div>
+          <div class="mini-profile-copy"><strong>Murilo Paula</strong><span>@estudando-system-design</span></div>
+          <span class="profile-more" aria-hidden="true">···</span>
         </section>
         <p class="sidebar-footnote">Um espaço pessoal de estudo.<br>As ideias ainda estão em construção.</p>
       </aside>
 
       <section class="feed-column" id="feed" aria-labelledby="feed-title">
-        <div class="feed-heading">
-          <div>
-            <p class="eyebrow">APRENDER · ORGANIZAR · COMPARTILHAR</p>
-            <h2 id="feed-title">Meu feed de estudos<span>.</span></h2>
-          </div>
-          <p class="feed-description">Cada conceito novo vira uma nota com texto e uma pequena animação para ajudar a fixar a ideia.</p>
+        <div class="feed-top">
+          <p class="feed-kicker">CADERNO PÚBLICO <span>·</span> SYSTEM DESIGN</p>
+          <h1 id="feed-title">Início</h1>
         </div>
-
-        <div class="compose-card" aria-label="Como adicionar uma publicação">
+        <div class="feed-intro">
           <div class="avatar" aria-hidden="true">MP</div>
-          <div class="compose-copy"><strong>Aprendeu algo novo?</strong><span>Transforme em uma publicação e adicione ao caderno.</span></div>
-          <span class="compose-spark" aria-hidden="true">＋</span>
+          <div class="intro-content">
+            <strong>O que você aprendeu hoje?</strong>
+            <p>Cada conceito novo vira uma nota curta, com uma animação para ajudar a visualizar a ideia.</p>
+          </div>
+          <a class="intro-link" href="#publicar" aria-label="Como adicionar uma publicação">＋</a>
         </div>
 
         <div class="feed-toolbar">
           <div class="feed-count" id="feed-count" aria-live="polite">Carregando publicações…</div>
-          <label class="sort-control"><span>Ordenar:</span>
+          <label class="sort-control"><span>Ordenar</span>
             <select id="sort-order" aria-label="Ordenar publicações">
               <option value="newest">Mais recentes</option>
               <option value="oldest">Mais antigas</option>
@@ -91,27 +92,35 @@
         <noscript><p class="empty-notice">Ative o JavaScript para carregar e ordenar as publicações.</p></noscript>
       </section>
 
-      <aside class="right-sidebar" id="sobre" aria-label="Sobre o caderno">
-        <section class="sidebar-card about-card">
-          <div class="about-heading"><span class="about-icon" aria-hidden="true">✳</span><p class="sidebar-title">SOBRE ESTE CADERNO</p></div>
-          <p>Um registro em evolução do que estou aprendendo sobre arquitetura de sistemas.</p>
-          <p class="about-small">Os exemplos são didáticos. Cada publicação pode ser revisada conforme o curso avança.</p>
+      <aside class="right-sidebar" aria-label="Informações do caderno">
+        <section class="widget search-widget" aria-label="Identidade do caderno">
+          <div class="widget-logo" aria-hidden="true">𝕏</div>
+          <div><strong>System Design</strong><span>Notas em movimento</span></div>
         </section>
-        <section class="sidebar-card topic-card">
-          <p class="sidebar-title">TEMAS NESTE FEED</p>
+
+        <section class="widget" id="temas">
+          <h2 class="widget-title">Temas neste feed</h2>
           <div class="topic-list">
             <span>#systemdesign</span><span>#escalabilidade</span><span>#cache</span><span>#arquitetura</span><span>#aprendizado</span>
           </div>
+          <a class="widget-more" href="#feed">Ver publicações <span aria-hidden="true">→</span></a>
         </section>
-        <section class="sidebar-card question-card">
-          <p class="sidebar-title">PERGUNTA PARA LEVAR</p>
+
+        <section class="widget question-widget" id="sobre">
+          <h2 class="widget-title">Uma pergunta para levar</h2>
           <p>Se o tráfego dobrar amanhã, qual parte do sistema sente primeiro?</p>
           <span class="question-decoration" aria-hidden="true">↗</span>
+        </section>
+
+        <section class="widget add-widget" id="publicar">
+          <h2 class="widget-title">Como adicionar uma nota</h2>
+          <p>Registre cada novo aprendizado como um post com texto, tags e um visual explicativo.</p>
+          <span class="add-hint">As publicações ficam no <code>app.js</code>.</span>
         </section>
         <p class="right-footnote">Feito para aprender,<br>não para decorar.</p>
       </aside>
     </main>
 
-    <footer class="footer"><a class="brand" href="#inicio"><span class="brand-mark" aria-hidden="true">S<span>/</span>D</span><span class="brand-name">system<span>design</span></span></a><span>Notas de estudo em construção · 2026</span><a href="#inicio">VOLTAR AO TOPO ↑</a></footer>
+    <footer class="footer"><a class="brand" href="#inicio"><span class="brand-mark" aria-hidden="true">𝕏</span><span class="brand-name">system<span>design</span></span></a><span>Notas de estudo em construção · 2026</span><a href="#inicio">VOLTAR AO TOPO ↑</a></footer>
   </body>
 </html>

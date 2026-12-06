@@ -191,7 +191,7 @@
     themeToggle.title = label;
     themeToggle.querySelector(".theme-icon").textContent = isLight ? "☾" : "☼";
     themeToggle.querySelector(".theme-label").textContent = isLight ? "Tema escuro" : "Tema claro";
-    if (themeMeta) themeMeta.content = isLight ? "#f3f5ef" : "#101510";
+    if (themeMeta) themeMeta.content = isLight ? "#ffffff" : "#000000";
 
     if (persist) {
       try {

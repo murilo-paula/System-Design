@@ -12,8 +12,10 @@ As publicações atuais são exemplos iniciais sobre caminho de requisição, ca
 - Dê a cada post um conceito central, contexto concreto, implicação ou trade-off e uma animação curta.
 - Quando um tema novo for solicitado, pergunte ou confirme qual aula/conceito está em estudo se isso mudar materialmente a precisão da explicação.
 - Deixe claro quando diagramas simplificam cenários reais.
-- Mantenha a interface social e de leitura: autor, data, número, categoria, texto, hashtags e ações de demonstração.
+- Mantenha a interface como uma timeline social de texto: navegação lateral, feed central, widgets auxiliares e posts padronizados com autor, data, número, categoria, texto, hashtags e ações de demonstração.
 - Ofereça ordenação crescente (mais antigas) e decrescente (mais recentes).
+- A paleta da interface deve ser estritamente acromática: branco, preto e tons de cinza nos temas claro e escuro. Não use cores de destaque em botões, navegação, links, tags ou cartões.
+- Cores podem ser usadas nos diagramas e nas animações de cada post para comunicar o conceito visual.
 - Preserve os temas claro/escuro, a preferência persistida, legibilidade, navegação por teclado, foco visível, HTML semântico e layout responsivo.
 - Use animações discretas para reforçar o conceito e respeite `prefers-reduced-motion`.
 
